@@ -1,11 +1,14 @@
 start: (declaration | value)*
-declaration: /var(?![a-z])/ NAME value ";"
+declaration: VAR name value ";"
 ?value: NUMBER -> number
       | array
       | expression
 array: "(" /list(?![a-z])/ value* ")"
 expression: "$" OP operand operand "$"
-?operand: value | INTEGER -> number | NAME -> reference
+?operand: value | INTEGER -> number | name -> reference
+?name: VAR | NAME
+
+VAR.1: /var(?![a-z])/
 
 OP: "+" | "-" | /pow(?![a-z])/
 NUMBER: /[0-9]+\.[0-9]*/

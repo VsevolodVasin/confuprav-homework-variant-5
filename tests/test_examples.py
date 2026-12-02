@@ -9,10 +9,10 @@ from xml.etree import ElementTree
 
 class ExampleTests(unittest.TestCase):
     def test_domains(self):
-        cases = [("audio", "stereo", "96000"),
-                 ("orchard", "water", "12"),
-                 ("graphics", "pixels", "65536")]
-        for domain, name, expected in cases:
+        cases = [("audio", ["96000", "0.25", "0.5", "1"]),
+                 ("orchard", ["12", "2.5", "3"]),
+                 ("graphics", ["1", "0.5", "0.25"])]
+        for domain, expected in cases:
             source = Path(f"examples/{domain}.cfg").read_text(encoding="utf-8")
             result = subprocess.run(
                 [sys.executable, "-m", "src.cli"], input=source,
@@ -21,6 +21,5 @@ class ExampleTests(unittest.TestCase):
             root = ElementTree.fromstring(result.stdout)
             with self.subTest(domain=domain):
                 self.assertEqual(result.stderr, "")
-                self.assertEqual(
-                    root.find(f"./var[@name='{name}']//number").text, expected
-                )
+                self.assertIsNone(root.find(".//var"))
+                self.assertEqual([n.text for n in root.iter("number")], expected)

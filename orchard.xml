@@ -1,0 +1,9 @@
+<config>
+  <list>
+    <number>12</number>
+    <list>
+      <number>2.5</number>
+      <number>3</number>
+    </list>
+  </list>
+</config>

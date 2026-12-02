@@ -1,11 +1,12 @@
 """Вычисление констант и формирование XML-документа."""
 
 import operator
-from decimal import Decimal, DecimalException
+from decimal import Context, Decimal, DecimalException, localcontext
 from xml.etree import ElementTree
 
 from .parser import parse
 
+ARITHMETIC_CONTEXT = Context(prec=28)
 OPERATIONS = {"+": operator.add, "-": operator.sub, "pow": operator.pow}
 
 
@@ -30,7 +31,8 @@ def calculate(symbol, args):
     if not all(isinstance(arg, Decimal) for arg in args):
         raise ValueError(f"операция {symbol} требует два числа")
     try:
-        result = OPERATIONS[symbol](*args)
+        with localcontext(ARITHMETIC_CONTEXT):
+            result = OPERATIONS[symbol](*args)
         if not result.is_finite():
             raise ValueError("результат вне диапазона")
         return result
@@ -58,8 +60,6 @@ def translate(source):
             if name in constants:
                 raise ValueError(f"повторное объявление {name}")
             constants[name] = evaluate(body, constants)
-            element = ElementTree.SubElement(root, "var", name=str(name))
-            append_value(element, constants[name])
         else:
             append_value(root, evaluate(node, constants))
     ElementTree.indent(root)
