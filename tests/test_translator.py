@@ -11,7 +11,10 @@ from src.translator import translate
 
 class TranslatorTests(unittest.TestCase):
     def test_declarations_only(self):
-        source = "var side 256.; var pixels $pow side 2$; var levels (list 1. 0.5 0.25);"
+        source = (
+            "var side 256.; var pixels $pow side 2$; "
+            "var levels (list 1. 0.5 0.25);"
+        )
         self.assertEqual(translate(source), "<config />")
 
     def test_nested_operations(self):
@@ -24,9 +27,13 @@ class TranslatorTests(unittest.TestCase):
     def test_declaration_after_output(self):
         for value in ("1.", "(list 1.)", "$+ 1 0$"):
             with self.subTest(value=value):
-                source = f"{value} var var 2.; var variable 3.; $+ variable var$"
+                source = (
+                    f"{value} var var 2.; var variable 3.; "
+                    "$+ variable var$"
+                )
                 root = ElementTree.fromstring(translate(source))
-                self.assertEqual([n.text for n in root.iter("number")], ["1", "5"])
+                numbers = [n.text for n in root.iter("number")]
+                self.assertEqual(numbers, ["1", "5"])
 
     def test_decimal_context_is_independent(self):
         with localcontext() as context:
